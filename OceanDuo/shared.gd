@@ -58,17 +58,17 @@ func slot_file(n: int) -> String:
 
 func open_slot(n: int, from_solo: bool) -> String:
 	if not Game.save_enabled:
-		return "Игра отключила запись сохранений"
+		return "The game has disabled saving"
 	var path = slot_file(n)
 	if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder())) != OK:
-		return "Не удалось создать каталог для кооператива"
+		return "Could not create the co-op save folder"
 	var data = Game.read_save(path)
 	if not (data is Dictionary):
 		if FileAccess.file_exists(path) or FileAccess.file_exists(path+".bak") or FileAccess.file_exists(path+".tmp"):
-			return "Не читается кооперативный слот. Выберите другой"
+			return "This co-op slot cannot be read. Pick another one"
 		data = Game.save_dict().duplicate(true) if from_solo and Game.has_save else {}
 	if not Game.write_save(folder()+"probe.tmp", {"check":1}):
-		return "Нет доступа к папке сохранений"
+		return "No access to the save folder"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(folder()+"probe.tmp"))
 	prepare(data, path)
 	profiles = {}
@@ -276,7 +276,7 @@ func command(kind: String, a, b, main, slot: int) -> void:
 					main.world.helpers.clear_all()
 					main.sync_ocean()
 					main.ui.apply_lang()
-					Duo.api.note("Общая переплавка завершена")
+					Duo.api.note("Shared prestige complete")
 		"artifact":
 			if a is String and Archaeology.is_known(a):
 				Game.collect_artifact(a,main.world)
@@ -371,7 +371,7 @@ func install_state(d: Dictionary, ack: int, generation: int, first: bool, main) 
 			main.fireworks.stop()
 		if main.state in [2,3]:
 			main._set_state(1)
-		Duo.api.note("Начался следующий океан" if before[3] else "Переплавка завершена у всех")
+		Duo.api.note("The next ocean has begun" if before[3] else "Prestige complete for everyone")
 	if before[0] != Game.drunk:
 		Game.drunk_changed.emit()
 	if before[2] != Game.tool:

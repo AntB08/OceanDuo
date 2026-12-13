@@ -71,7 +71,7 @@ func label(slot: int) -> String:
 		id = peers[slot].friend
 	var nick = str(steam.getFriendPersonaName(id)) if id > 0 else ""
 	nick = nick.replace("\n"," ").replace("\r"," ").strip_edges().left(24)
-	return nick if not nick.is_empty() else ("Хост" if slot==0 else "Гость %d" % slot)
+	return nick if not nick.is_empty() else ("Host" if slot==0 else "Guest %d" % slot)
 
 func _create(slot: int, friend_id: int = 0):
 	var p = Peer.new()
@@ -89,18 +89,18 @@ func _accept_steam(id: int) -> void:
 
 func _steam_failure(_why, id, _state, _msg) -> void:
 	if busy and allowed.has(id) and peers.has(allowed[id]):
-		peers[allowed[id]].issue = "Steam прервал соединение"
+		peers[allowed[id]].issue = "Steam dropped the connection"
 
 func start_steam(server: bool, players: Array) -> String:
 	if steam == null or players.is_empty() or players.size() > MAX_GUESTS or (not server and players.size()!=1):
-		return "Выберите хоста или до трёх друзей в Steam"
+		return "Pick a host, or up to three Steam friends"
 	var friends = {}
 	for idx in steam.getFriendCount(4):
 		friends[steam.getFriendByIndex(idx,4)] = true
 	var invitees = {}
 	for id in players:
 		if not id is int or id <= 0 or id == steam.getSteamID() or not friends.has(id) or invitees.has(id):
-			return "Выберите разных друзей из списка Steam"
+			return "Pick different friends from your Steam list"
 		invitees[id] = invitees.size()+1 if server else 0
 	stop()
 	allowed = invitees
@@ -116,11 +116,11 @@ func start_steam(server: bool, players: Array) -> String:
 func start_host(address: String) -> String:
 	stop()
 	if not address.is_valid_ip_address() or ":" in address or address=="0.0.0.0":
-		return "Выберите локальный адрес IPv4"
+		return "Pick a local IPv4 address"
 	listener = TCPServer.new()
 	if listener.listen(0,address)!=OK:
 		listener = null
-		return "Не удалось открыть TCP на этом адресе"
+		return "Could not open TCP on this address"
 	lan_key = crypto.generate_random_bytes(16)
 	endpoint = address+":"+str(listener.get_local_port())+"/"+lan_key.hex_encode()
 	_begin(true)
@@ -145,13 +145,13 @@ func start_guest(raw: String) -> String:
 	stop()
 	var parts = raw.strip_edges().split("/")
 	if parts.size()!=2 or parts[1].length()!=32 or not parts[1].is_valid_hex_number(false):
-		return "Вставьте всю строку подключения хоста"
+		return "Paste the host's full connection string"
 	var addr = parts[0].split(":")
 	if addr.size()!=2 or not addr[0].is_valid_ip_address() or not addr[1].is_valid_int() or int(addr[1])<1 or int(addr[1])>65535:
-		return "Неверный IP или порт"
+		return "Invalid IP or port"
 	var tcp = StreamPeerTCP.new()
 	if tcp.connect_to_host(addr[0],int(addr[1]))!=OK:
-		return "Не удаётся подключиться к этому адресу"
+		return "Cannot connect to this address"
 	lan_key = parts[1].hex_decode()
 	lan_profile = _profile()
 	_begin(false)
@@ -216,12 +216,12 @@ func _mac(bytes: PackedByteArray, from_server: bool) -> PackedByteArray:
 func _send(p, value: Array, reliable := true) -> void:
 	var bytes = var_to_bytes(value)
 	if bytes.size()>MAX_BYTES:
-		p.issue = "Превышен размер пакета"
+		p.issue = "Packet size exceeded"
 		return
 	if p.friend:
 		var status = steam.sendMessageToUser(p.friend,bytes,41 if reliable else 33,CHANNEL)
 		if reliable and status!=1 and p.ready:
-			p.issue = "Ошибка передачи Steam (%s)" % status
+			p.issue = "Steam send error (%s)" % status
 	elif p.stream != null:
 		var frame = PackedByteArray()
 		frame.resize(8)
@@ -230,7 +230,7 @@ func _send(p, value: Array, reliable := true) -> void:
 		frame.append_array(bytes)
 		frame.append_array(_mac(frame,host))
 		if p.stream.put_packet(frame)!=OK:
-			p.issue = "Не удалось отправить пакет TCP"
+			p.issue = "Could not send TCP packet"
 
 func _dispatch(p, bytes: PackedByteArray, now: int) -> void:
 	if bytes.size()<12 or bytes.size()>MAX_BYTES+40:
@@ -240,10 +240,10 @@ func _dispatch(p, bytes: PackedByteArray, now: int) -> void:
 			return
 		var body = bytes.slice(0,bytes.size()-32)
 		if not crypto.constant_time_compare(_mac(body,not host),bytes.slice(bytes.size()-32)):
-			p.issue = "Неверный код локальной игры"
+			p.issue = "Invalid LAN game code"
 			return
 		if body.decode_s64(0)!=p.rx+1:
-			p.issue = "Нарушена последовательность пакетов"
+			p.issue = "Packets arrived out of order"
 			return
 		p.rx += 1
 		bytes = body.slice(8)
@@ -254,7 +254,7 @@ func _dispatch(p, bytes: PackedByteArray, now: int) -> void:
 		if not p.ready and a[0].begins_with("OD/"):
 			if host and a[1]=="join":
 				_send(p,[wire_id,"version",a[2]])
-			p.issue = "Разные версии игры или мода. Обновите игру в Steam у всех."
+			p.issue = "Game or mod versions differ. Everyone should update the game in Steam."
 		return
 	if p.ready:
 		if a[1]==p.ticket and a[2] is Array:
@@ -304,7 +304,7 @@ func _poll_tcp(p, now: int) -> void:
 				break
 			_dispatch(p,p.stream.get_packet(),now)
 	elif p.socket.get_status()!=StreamPeerTCP.STATUS_CONNECTING:
-		p.issue = "Соединение закрыто или в мире уже четыре игрока"
+		p.issue = "Connection closed, or the world already has four players"
 
 func poll(now: int) -> void:
 	if not busy:
@@ -350,4 +350,4 @@ func poll(now: int) -> void:
 		if not p.issue.is_empty():
 			drop(p.slot,p.issue)
 		elif now-p.last_rx > (IDLE_MS if p.ready else (6500 if host else 45000)):
-			drop(p.slot,"Нет ответа. Проверьте друга, версию мода и сеть")
+			drop(p.slot,"No response. Check your friend, the mod version and the network")

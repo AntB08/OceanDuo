@@ -187,9 +187,9 @@ func build(nickname: String, slot: int) -> void:
 	custom = _custom_model(local_file)
 	if not custom:
 		if FileAccess.file_exists(local_file):
-			push_warning("[Ocean Duo] Не удалось открыть модель " + local_file)
+			push_warning("[Ocean Duo] Could not open model " + local_file)
 		if not _original(folder.path_join("captain.glb" if remote_is_host else "coral.glb")):
-			push_warning("[Ocean Duo] Переустановите мод, чтобы восстановить модели")
+			push_warning("[Ocean Duo] Reinstall the mod to restore the models")
 	first_blink = 1.18 if remote_is_host else 1.81+0.66*slot
 	tag = Label3D.new()
 	tag.text = nickname

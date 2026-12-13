@@ -10,16 +10,16 @@ var chest_returns_bool := false
 func _inspect() -> bool:
 	for singleton in ["Game","SteamBridge","Items"]:
 		if not ProjectSettings.has_setting("autoload/"+singleton):
-			reason = "Нет модуля "+singleton
+			reason = "Missing module "+singleton
 			return false
 	for part in ["game","items","steam_bridge","main","player","hud"]:
 		var path = "res://scripts/"+part+".gd"
 		if not ResourceLoader.exists(path):
-			reason = "Изменилась структура игры ("+part+")"
+			reason = "The game structure has changed ("+part+")"
 			return false
 		var base = load(path)
 		if not base is Script or not base.can_instantiate():
-			reason = "Не удалось прочитать модуль "+part
+			reason = "Could not read module "+part
 			return false
 		var info = {}
 		for method in base.get_script_method_list():
@@ -37,7 +37,7 @@ func _inspect() -> bool:
 		}
 		for key in required[part]:
 			if not info.has(key):
-				reason = "Изменился метод "+part+"."+key
+				reason = "Method changed: "+part+"."+key
 				return false
 		if part == "game":
 			methods = info
@@ -89,18 +89,18 @@ func _init() -> void:
 	for name_part in ["duo","game","steam","items","shared","link","panel","buddy","crew","beyond","storm","spectacle"]:
 		var path = folder + name_part + ".gd"
 		if not FileAccess.file_exists(path):
-			reason = "Не хватает файлов Ocean Duo"
+			reason = "Ocean Duo files are missing"
 			return
 		var script = _module(name_part,path)
 		if script == null or not script.can_instantiate():
-			reason = "Несовместимый модуль Ocean Duo — " + name_part
+			reason = "Incompatible Ocean Duo module — " + name_part
 			return
 		modules[name_part] = script
 	api = modules.duo.new()
 	if not api.attach_before_ready(modules):
 		api.free()
 		api = null
-		reason = "Игра загрузила другие модули. Ocean Duo отключён"
+		reason = "The game loaded other mods. Ocean Duo is disabled"
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -115,7 +115,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		var pane = AcceptDialog.new()
 		pane.title = "Ocean Duo"
-		pane.dialog_text = reason + ".\nОдиночная игра доступна."
+		pane.dialog_text = reason + ".\nSingle-player is still available."
 		add_child(pane)
 		pane.confirmed.connect(pane.queue_free)
 		pane.canceled.connect(pane.queue_free)

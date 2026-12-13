@@ -22,6 +22,18 @@ static class OceanSetup
                         part=="pigeon" || part=="banana" || part=="duck") ? ".glb" : ".gd");
     }
 
+    // Russian-language 2.0 scripts from the upstream release, so this English
+    // build can replace or remove them in place.
+    static readonly Dictionary<string,string> V20RU = new Dictionary<string,string> {
+        { "beyond", "E76104A0E5ECC30ADFA0B11F9C7DE180C0F1BCD2F8ACB19BC058011D65F3FE9D" },
+        { "buddy", "8D63DFCF025C94BAE95B96E597365F6C2EBA2F815FAD82BCFD28990AFDA5C8FB" },
+        { "duo", "C701D84F6C55CEEDEC2CFF69F3F35A19A910DF7657028DF770DC4B37F09554E1" },
+        { "game", "AE58DDA98E690D50751E9A9A424DD1E25DD83E4074654D5820D2B79B4A9992BD" },
+        { "gate", "FF41CC0523F70393C82178D52B8C5DDBCCEDCFA6161534EACE1E393732D70BBA" },
+        { "link", "AC479CF234C5137A0E582135A1C228E35B481877ED1A387D9C0840254BBEC5FF" },
+        { "panel", "6820176BFE647D125140E7024C853E39014F5B59D7CB8EEC68461DDD2C71F652" },
+        { "shared", "38A34A1EDFB145F1B4D6065241995704E32D4DFCC7A57C208D8E6EF410DDFF74" }
+    };
     // Only replace modules shipped with a known earlier release.
     static readonly Dictionary<string,string> V14 = new Dictionary<string,string> {
         { "arrival", "25208D074BAD0DE8FD5B31D5E148C3407AA49D99A9B970331DB7C07E5658FA9D" },
@@ -137,9 +149,10 @@ static class OceanSetup
 
     static bool IsLegacyFile(string path,string part)
     {
-        if ((!Legacy.ContainsKey(part) && !Previous.ContainsKey(part) && !V12.ContainsKey(part) && !V13.ContainsKey(part) && !V14.ContainsKey(part)) || !File.Exists(path)) return false;
+        if ((!V20RU.ContainsKey(part) && !Legacy.ContainsKey(part) && !Previous.ContainsKey(part) && !V12.ContainsKey(part) && !V13.ContainsKey(part) && !V14.ContainsKey(part)) || !File.Exists(path)) return false;
         string digest = Hash(path);
-        return (V14.ContainsKey(part) && digest==V14[part]) ||
+        return (V20RU.ContainsKey(part) && digest==V20RU[part]) ||
+               (V14.ContainsKey(part) && digest==V14[part]) ||
                (V13.ContainsKey(part) && digest==V13[part]) ||
                (V12.ContainsKey(part) && digest==V12[part]) ||
                (Legacy.ContainsKey(part) && digest==Legacy[part]) ||
@@ -157,7 +170,7 @@ static class OceanSetup
     {
         using (var source = Assembly.GetExecutingAssembly().GetManifestResourceStream(FilePart(name)))
         using (var target = new MemoryStream()) {
-            if (source==null) throw new IOException("Отсутствует модуль "+name);
+            if (source==null) throw new IOException("Missing module "+name);
             source.CopyTo(target);
             return target.ToArray();
         }
@@ -174,7 +187,7 @@ static class OceanSetup
     static void CheckEntry(string path)
     {
         if ((File.Exists(path) || Directory.Exists(path)) && (File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)
-            throw new IOException("В папке мода обнаружена ссылка. Файлы оставлены на месте.");
+            throw new IOException("A link was found in the mod folder. Files were left in place.");
     }
 
     static void WriteNew(string path,byte[] content)
@@ -217,13 +230,13 @@ static class OceanSetup
     public static string Apply(string directory, bool remove)
     {
         if (String.IsNullOrWhiteSpace(directory))
-            throw new IOException("Укажите папку с файлом DrinkTheOcean.exe.");
+            throw new IOException("Choose the folder that contains DrinkTheOcean.exe.");
         string root = Path.GetFullPath(directory.Trim().Trim('"')).TrimEnd('\\','/');
         string exe = Path.Combine(root,Game);
         if (!File.Exists(exe))
-            throw new IOException("Выберите папку, в которой находится DrinkTheOcean.exe.");
+            throw new IOException("Select the folder where DrinkTheOcean.exe is located.");
         if (Process.GetProcessesByName("DrinkTheOcean").Length!=0)
-            throw new IOException("Сначала закройте Drink the Ocean, затем повторите.");
+            throw new IOException("Close Drink the Ocean first, then try again.");
         string cfg = Path.Combine(root,"override.cfg");
         string mod = Path.Combine(root,"OceanDuo");
         CheckEntry(cfg);
@@ -237,7 +250,7 @@ static class OceanSetup
                       Same(cfg,Utf8.GetBytes(Config(root,"1.3"))) ||
                       Same(cfg,Utf8.GetBytes(Config(root,"1.4")));
         if (File.Exists(cfg) && !active && !legacy)
-            throw new IOException("Файл override.cfg уже существует или был изменён. Установщик не станет его перезаписывать или удалять.");
+            throw new IOException("override.cfg already exists or was modified. The installer will not overwrite or delete it.");
         if (remove) {
             if (active || legacy) File.Delete(cfg);
             if (Directory.Exists(mod)) {
@@ -246,13 +259,13 @@ static class OceanSetup
                     if (Same(path,Resource(part)) || IsLegacyFile(path,part)) File.Delete(path);
                 }
                 if (Directory.GetFileSystemEntries(mod).Length==0) Directory.Delete(mod,false);
-                else return "Мод отключён. Изменённые и посторонние файлы оставлены в папке OceanDuo. Сохранения на месте.";
+                else return "Mod disabled. Modified and unrelated files were left in the OceanDuo folder. Your saves are untouched.";
             }
-            return "Мод удалён. Одиночные и кооперативные сохранения остались на месте.";
+            return "Mod removed. Single-player and co-op saves are untouched.";
         }
         if (!File.Exists(Path.Combine(root,"steam_api64.dll")) ||
             !File.Exists(Path.Combine(root,"libgodotsteam.windows.template_release.x86_64.dll")))
-            throw new IOException("Не найдены библиотеки Steam для Drink the Ocean. Проверьте папку игры.");
+            throw new IOException("Steam libraries for Drink the Ocean were not found. Check the game folder.");
         var changes = new Dictionary<string,byte[]>();
         bool upgrade = legacy;
         foreach (var part in Parts) {
@@ -260,19 +273,19 @@ static class OceanSetup
             byte[] data = Resource(part);
             if (Same(file,data)) continue;
             if (File.Exists(file)) {
-                if (!IsLegacyFile(file,part)) throw new IOException("Файл OceanDuo\\"+FilePart(part)+" изменён. Установщик не станет его заменять.");
+                if (!IsLegacyFile(file,part)) throw new IOException("File OceanDuo\\"+FilePart(part)+" was modified. The installer will not replace it.");
                 upgrade = true;
             }
-            if (Directory.Exists(file)) throw new IOException("В папке мода обнаружено совпадение имён.");
+            if (Directory.Exists(file)) throw new IOException("A name conflict was found in the mod folder.");
             changes.Add(file,data);
         }
         if (active && changes.Count==0)
-            return "Ocean Duo 2.0 уже установлен. Откройте игру через Steam и нажмите F8 в меню.";
+            return "Ocean Duo 2.0 is already installed. Launch the game from Steam and press F8 in the menu.";
         // Known old config is taken offline during the change. The new autoload
         // is installed last. Roll back the exact bytes on any write failure.
         var old = new Dictionary<string,byte[]>();
         bool existed = Directory.Exists(mod);
-        if (!active && !legacy && File.Exists(cfg)) throw new IOException("Файл override.cfg занят.");
+        if (!active && !legacy && File.Exists(cfg)) throw new IOException("override.cfg is already in use.");
         byte[] oldConfig = (active || legacy) ? File.ReadAllBytes(cfg) : null;
         bool detached = false, wroteConfig = false;
         Directory.CreateDirectory(mod);
@@ -286,16 +299,16 @@ static class OceanSetup
                 byte[] original = File.Exists(file) ? File.ReadAllBytes(file) : null;
                 if (original!=null) {
                     if (!IsLegacyFile(file,Path.GetFileNameWithoutExtension(file)))
-                        throw new IOException("Установка остановлена. Файл был изменён.");
+                        throw new IOException("Installation stopped. A file was modified.");
                     File.Delete(file);
                 }
                 old.Add(file,original);
                 WriteNew(file,kv.Value);
-                if (!Same(file,kv.Value)) throw new IOException("Не удалось проверить "+file);
+                if (!Same(file,kv.Value)) throw new IOException("Could not verify "+file);
             }
             WriteNew(cfg,config);
             wroteConfig = true;
-            if (!Same(cfg,config)) throw new IOException("Не удалось проверить конфигурацию.");
+            if (!Same(cfg,config)) throw new IOException("Could not verify the configuration.");
         } catch {
             if (wroteConfig && File.Exists(cfg)) File.Delete(cfg);
             foreach (var change in old) {
@@ -307,7 +320,7 @@ static class OceanSetup
             throw;
         }
         bool reset = from10 && RetireFalseCrash(root);
-        return (upgrade ? "Мод обновлён до 2.0." : "Ocean Duo 2.0 установлен.") + (reset ? " Сохранена копия отчёта о прошлом сбое." : "") + " Откройте игру через Steam и нажмите F8 в главном меню.";
+        return (upgrade ? "Mod updated to 2.0." : "Ocean Duo 2.0 installed.") + (reset ? " A copy of the previous crash report was saved." : "") + " Launch the game from Steam and press F8 in the main menu.";
     }
 
     [STAThread]
@@ -338,7 +351,7 @@ sealed class OceanWindow : Form
 
     public OceanWindow()
     {
-        Text = "Ocean Duo  •  Установка";
+        Text = "Ocean Duo  •  Setup";
         Font = new Font("Segoe UI", 10.5f);
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleMode = AutoScaleMode.Dpi;
@@ -348,26 +361,26 @@ sealed class OceanWindow : Form
         BackColor = Ink;
         ForeColor = Color.White;
         Line("OCEAN  DUO     /     2.0",27,19,12,Mint,30);
-        Line("Океан на четверых",24,47,24,Color.White,55);
-        Line("Drink the Ocean    •    Steam  •  2–4 игрока    •    Windows x64",28,103,10,Mint,28);
-        Line("Папка игры",28,153,11,Color.White,27);
+        Line("An Ocean for Four",24,47,24,Color.White,55);
+        Line("Drink the Ocean    •    Steam  •  2–4 players    •    Windows x64",28,103,10,Mint,28);
+        Line("Game folder",28,153,11,Color.White,27);
         path.SetBounds(30,184,464,31);
         Controls.Add(path);
-        ActionButton("Обзор",503,181,108,34,Mint,delegate {
+        ActionButton("Browse",503,181,108,34,Mint,delegate {
             using (var picker = new OpenFileDialog()) {
-                picker.Title = "Укажите DrinkTheOcean.exe";
+                picker.Title = "Locate DrinkTheOcean.exe";
                 picker.Filter = "Drink the Ocean|DrinkTheOcean.exe";
                 if (picker.ShowDialog(this)==DialogResult.OK) path.Text=Path.GetDirectoryName(picker.FileName);
             }
         });
-        ActionButton("Установить / обновить",30,238,281,49,Sun,delegate { Run(false); });
-        ActionButton("Удалить мод",326,238,285,49,Mint,delegate { Run(true); });
+        ActionButton("Install / update",30,238,281,49,Sun,delegate { Run(false); });
+        ActionButton("Uninstall mod",326,238,285,49,Mint,delegate { Run(true); });
         message.SetBounds(29,306,579,92);
         message.ForeColor = Color.White;
-        message.Text = "Закройте игру. Можно обновить 1.0–1.4 без удаления. При запуске мод определит совместимость с игрой. У всех должны совпадать версии игры и мода.";
+        message.Text = "Close the game first. Versions 1.0–1.4 can be updated without uninstalling. On launch, the mod checks compatibility with the game. Everyone must have the same game and mod versions.";
         Controls.Add(message);
         try { path.Text=OceanSetup.FindGame(); }
-        catch { message.Text = "Нажмите «Обзор» и найдите файл игры в библиотеке Steam."; }
+        catch { message.Text = "Click “Browse” and find the game file in your Steam library."; }
     }
     void Line(string text,int x,int y,int size,Color color,int height)
     {

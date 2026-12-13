@@ -18,7 +18,7 @@ func save_game() -> bool:
 		return true
 	var ok = super.save_game()
 	if not ok and has_meta("duo"):
-		Duo.api.note("Ошибка записи кооперативного слота")
+		Duo.api.note("Failed to write the co-op save slot")
 	return ok
 
 func autosave_game() -> void:

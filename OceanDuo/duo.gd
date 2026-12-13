@@ -118,11 +118,11 @@ func _input(e: InputEvent) -> void:
 func start(server: bool, use_steam: bool, players: Array, address: String, slot: int, copy_solo: bool) -> String:
 	var m = main()
 	if m == null or m.state != 0:
-		return "Откройте меню игры через Esc"
+		return "Open the game menu with Esc"
 	if entered:
-		return "Чтобы сменить мир, перезапустите игру"
+		return "Restart the game to switch worlds"
 	if link.busy:
-		return "Отмените текущее подключение"
+		return "Cancel the current connection"
 	var reason = link.start_steam(server,players) if use_steam else (link.start_host(address) if server else link.start_guest(address))
 	if reason != "":
 		return reason
@@ -140,7 +140,7 @@ func start(server: bool, use_steam: bool, players: Array, address: String, slot:
 		members = {0:link.label(0)}
 		entered = true
 		if not Game.save_game():
-			note("Не удалось сохранить мир. Проверьте свободное место")
+			note("Could not save the world. Check free disk space")
 		save_due = _begin_at+15000
 		ui.close_for_load()
 		m._rebuild_world(true)
@@ -154,7 +154,7 @@ func reconnect() -> void:
 		return
 	var why = link.start_steam(false,_rejoin[1]) if _rejoin[0] else link.start_guest(_rejoin[2])
 	ui.refresh()
-	note(why if why != "" else "Восстанавливаем соединение…")
+	note(why if why != "" else "Reconnecting…")
 
 func cancel() -> void:
 	if not entered:
@@ -173,7 +173,7 @@ func roster_text() -> String:
 	for slot in 4:
 		if members.has(slot):
 			var tag = "★ " if slot == 0 else ""
-			names.append(tag+str(members[slot]).left(15)+(" (вы)" if slot == link.local_id else ""))
+			names.append(tag+str(members[slot]).left(15)+(" (you)" if slot == link.local_id else ""))
 	return "%d/4  •  " % names.size() + "   ·   ".join(names)
 
 func _forget(slot: int) -> void:
@@ -189,7 +189,7 @@ func _joined(slot: int) -> void:
 		sim.join(slot,link.peers[slot].profile)
 		acks[slot] = 0
 		members[slot] = link.label(slot)
-		note(members[slot]+" в игре  •  %d/4" % members.size())
+		note(members[slot]+" joined  •  %d/4" % members.size())
 	else:
 		seq = 0
 		motion_seq = 0
@@ -203,12 +203,12 @@ func _joined(slot: int) -> void:
 
 func _lost(slot: int, msg: String) -> void:
 	if is_host:
-		var name_left = members.get(slot,"Гость")
+		var name_left = members.get(slot,"Guest")
 		save_now()
 		sim.leave(slot)
 		_forget(slot)
 		sync_due = 0
-		note(name_left+" покинул игру  •  %d/4" % members.size())
+		note(name_left+" left the game  •  %d/4" % members.size())
 	else:
 		for id in members.keys():
 			_forget(id)
@@ -298,7 +298,7 @@ func _receive(slot: int, p: Array) -> void:
 					sim.install_state(p[3],p[1],p[2],false,m)
 					if not Game.finished:
 						m._set_state(1)
-					note("Связь восстановлена")
+					note("Connection restored")
 				else:
 					sim.install_state(p[3],p[1],p[2],true,null)
 					_spawn_guest = Game.saved_pos.length()<1.0
@@ -316,7 +316,7 @@ func _receive(slot: int, p: Array) -> void:
 			if not is_host and entered and m and p.size()==3 and p[1] is int and p[2] is float:
 				Game.scrap_sold.emit(p[1],p[2])
 		"bye":
-			link.drop(slot,"Сеанс завершён")
+			link.drop(slot,"Session ended")
 
 func _process(dt: float) -> void:
 	if not _ready_session:
@@ -352,7 +352,7 @@ func _process(dt: float) -> void:
 			beat_due = now + 2200
 			link.send(["ping"])
 		if awaiting_state and now - _begin_at > 60000:
-			link.drop(0,"Хост не передал мир. Проверьте версию мода")
+			link.drop(0,"The host did not send the world. Check the mod version")
 		if entered and m and not interrupted:
 			if now >= pose_due:
 				pose_due = now + 55
@@ -398,7 +398,7 @@ func save_now() -> bool:
 
 func quit_duo() -> void:
 	if not save_now():
-		note("Не удалось сохранить игру. Проверьте доступ к диску")
+		note("Could not save the game. Check disk access")
 		return
 	link.send(["bye"])
 	get_tree().quit()

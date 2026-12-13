@@ -3,8 +3,8 @@ extends RefCounted
 # Extension tracks are not appended to the fixed-size game arrays. The vanilla
 # slots keep their exact layout and both tracks belong to the co-op run.
 const TITLES = [
-	["Сифон квазара","Разлом времени","Большой глоток"],
-	["Чашка Сатурна","Кружка галактик","Кубок бесконечности"]
+	["Quasar Siphon","Time Rift","Big Gulp"],
+	["Saturn Cup","Galaxy Mug","Infinity Goblet"]
 ]
 const GLYPHS = [["☀","◷","✹"],["♄","✧","∞"]]
 const HELPER_POWER = [32.0,384.0,4608.0]
@@ -156,16 +156,16 @@ func tick(m, now: int) -> void:
 			var desc = ""
 			var mark = ""
 			if b == 0:
-				desc = "Мощность %d трубочек мультивселенной" % int(HELPER_POWER[i])
+				desc = "Power of %d multiverse straws" % int(HELPER_POWER[i])
 				var litres = Game.gen_base(LAST_HELPER)*HELPER_POWER[i]*Game.income_mult()*Game.up_value("training")*Game.crew_boost()
-				rate = "+"+Game.fmt_money(litres*Game.WATER_INCOME_PER_LITRE)+"/с"
-				mark = "Работает" if owned else ""
+				rate = "+"+Game.fmt_money(litres*Game.WATER_INCOME_PER_LITRE)+"/s"
+				mark = "Working" if owned else ""
 			else:
 				var sip = Game.tool_sip(LAKE)*Game.up_value("power")*Game.income_mult()*SIP_POWER[rank]
 				desc = I18n.tf("per_sip",[Game.fmt(sip)])
-				rate = "×%d от озера" % int(SIP_POWER[rank])
-				mark = "В руках" if rank == stage else ("Куплено" if owned else "")
-			var hint = ("Сначала «"+TITLES[b][i-1]+"»") if locked else ""
+				rate = "×%d from the lake" % int(SIP_POWER[rank])
+				mark = "Equipped" if rank == stage else ("Owned" if owned else "")
+			var hint = ("Requires “"+TITLES[b][i-1]+"” first") if locked else ""
 			var cost = Game.fmt_money(price(b,rank))
 			var can = pending == 0 and not Duo.api.interrupted and available(b,rank)
 			hud._set_card(card,TITLES[b][i],desc,hint,mark,cost,can,locked,owned,rate,"equipped" if owned else "")
