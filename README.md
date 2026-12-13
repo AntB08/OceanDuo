@@ -4,13 +4,24 @@
 
 **[Скачать Ocean Duo 2.0 для Windows x64](https://github.com/Flipperside/OceanDuo/releases/download/v2.0.0/OceanDuo-2.0.zip)** · **[Download ZIP](https://github.com/Flipperside/OceanDuo/releases/download/v2.0.0/OceanDuo-2.0.zip)**
 
-[Русский](#русский) · [English](#english) · [Steam RU](https://steamcommunity.com/sharedfiles/filedetails/?id=3855736782) · [Steam EN](https://steamcommunity.com/sharedfiles/filedetails/?id=3855738870) · [Issues](https://github.com/Flipperside/OceanDuo/issues)
+[Инструкция со скриншотами](#русский) · [English guide with screenshots](#english) · [Steam RU](https://steamcommunity.com/sharedfiles/filedetails/?id=3855736782) · [Steam EN](https://steamcommunity.com/sharedfiles/filedetails/?id=3855738870) · [Issues](https://github.com/Flipperside/OceanDuo/issues)
 
 ## Русский
 
 Неофициальный кооператив на **2–4 игроков**. Кошелёк один, купленные улучшения сразу получают все. Мир сохраняется у хоста. **Версия экспериментальная.** В игре её пока не проверяли. Сделайте копию сохранений перед установкой.
 
-1. **Все игроки** скачивают [OceanDuo-2.0.zip](https://github.com/Flipperside/OceanDuo/releases/download/v2.0.0/OceanDuo-2.0.zip), закрывают игру, распаковывают архив и запускают `OceanDuo-Setup.exe`. Нажмите **Установить / обновить**. Если папка не нашлась, через **Обзор** выберите `DrinkTheOcean.exe`. Запустите игру из Steam.
+### Как скачать и установить мод
+
+1. **[Нажмите здесь, чтобы скачать OceanDuo-2.0.zip](https://github.com/Flipperside/OceanDuo/releases/download/v2.0.0/OceanDuo-2.0.zip)**. Если скачивание не началось, откройте [страницу релиза](https://github.com/Flipperside/OceanDuo/releases/tag/v2.0.0), прокрутите вниз, раскройте **Assets** и нажмите **OceanDuo-2.0.zip**. В архивах **Source code** и **Code → Download ZIP** лежат исходники без готового установщика.
+2. Закройте игру. Нажмите **Ctrl + J** в браузере, у скачанного файла выберите **Показать в папке**. Откройте ZIP → **Извлечь все** → **Извлечь**.
+3. Откройте **новую папку** и дважды нажмите **OceanDuo-Setup.exe**. Если расширения скрыты, ищите **OceanDuo-Setup** с типом «Приложение».
+4. В установщике проверьте путь к игре и нажмите жёлтую кнопку **Установить / обновить**. Если папка не нашлась, в библиотеке Steam нажмите правой кнопкой на игру → **Управление → Просмотреть локальные файлы**. Через **Обзор** выберите в этой папке `DrinkTheOcean.exe`. Путь на снимке приведён для примера.
+
+![Четыре шага от файла в Assets до жёлтой кнопки установки](docs/OceanDuo-RU.png)
+
+### Как играть вместе
+
+1. **Все игроки** устанавливают мод и запускают Drink the Ocean из Steam. Каждый гость должен быть в друзьях у хоста.
 2. **Хост** нажимает **F8 → Друзья Steam**, выбирает друга и нажимает **+ Гость**. Повторите для остальных, максимум три гостя. Выберите слот → **Создать мир**. Дождитесь загрузки карты.
 3. **Гости** нажимают **F8 → Друзья Steam**, выбирают хоста → **Подключиться**. Свой слот выбирать не нужно.
 
@@ -22,7 +33,18 @@
 
 Unofficial **2–4 player co-op** for Windows. Everyone shares one wallet and gets upgrades immediately. The host keeps the save. **Experimental and untested in-game.** Back up your saves first. The installer and co-op menu are in Russian.
 
-1. **Everyone** downloads [OceanDuo-2.0.zip](https://github.com/Flipperside/OceanDuo/releases/download/v2.0.0/OceanDuo-2.0.zip), closes the game, extracts the ZIP and runs `OceanDuo-Setup.exe`. Click **Установить / обновить** (Install / Update). If needed, use **Обзор** (Browse) to select `DrinkTheOcean.exe`. Launch from Steam.
+### Download and install
+
+1. **[Click here to download OceanDuo-2.0.zip](https://github.com/Flipperside/OceanDuo/releases/download/v2.0.0/OceanDuo-2.0.zip)**. If the download doesn't start, open the [release page](https://github.com/Flipperside/OceanDuo/releases/tag/v2.0.0), scroll down, expand **Assets** and choose **OceanDuo-2.0.zip**. The **Source code** archives and **Code → Download ZIP** don't include the installer.
+2. Close the game. Press **Ctrl + J** in your browser, find the ZIP and click **Show in folder**. Open the ZIP → **Extract All** → **Extract**.
+3. Open the **extracted folder** and double-click **OceanDuo-Setup.exe**. Windows may show **OceanDuo-Setup** with the file type **Application**.
+4. Check the game folder, then click the yellow **Установить / обновить** (Install / Update) button. If the folder is missing, right-click the game in Steam → **Manage → Browse local files**. Use **Обзор** (Browse) in the installer to select `DrinkTheOcean.exe` in that folder. Your path may differ from the example.
+
+![Four steps from GitHub Assets to the yellow Install button](docs/OceanDuo-EN.png)
+
+### Play together
+
+1. **Everyone** installs the mod and launches Drink the Ocean through Steam. Each guest must be friends with the host.
 2. **Host** presses **F8 → Друзья Steam** (Steam friends), selects a friend and clicks **+ Гость** (Add guest). Repeat for up to three friends. Pick a slot → **Создать мир** (Create world). Wait for the map to load.
 3. **Guests** press **F8 → Друзья Steam**, select the host → **Подключиться** (Join). Guests don't need a save slot.
 
