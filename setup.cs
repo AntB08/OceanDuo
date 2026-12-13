@@ -361,8 +361,8 @@ sealed class OceanWindow : Form
         BackColor = Ink;
         ForeColor = Color.White;
         Line("OCEAN  DUO     /     2.0",27,19,12,Mint,30);
-        Line("An Ocean for Four",24,47,24,Color.White,55);
-        Line("Drink the Ocean    •    Steam  •  2–4 players    •    Windows x64",28,103,10,Mint,28);
+        Line("An Ocean for Five",24,47,24,Color.White,55);
+        Line("Drink the Ocean    •    Steam  •  2–5 players    •    Windows x64",28,103,10,Mint,28);
         Line("Game folder",28,153,11,Color.White,27);
         path.SetBounds(30,184,464,31);
         Controls.Add(path);

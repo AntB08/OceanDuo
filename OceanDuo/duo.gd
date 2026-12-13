@@ -170,11 +170,11 @@ func note(msg: String) -> void:
 
 func roster_text() -> String:
 	var names = PackedStringArray()
-	for slot in 4:
+	for slot in 5:
 		if members.has(slot):
 			var tag = "★ " if slot == 0 else ""
 			names.append(tag+str(members[slot]).left(15)+(" (you)" if slot == link.local_id else ""))
-	return "%d/4  •  " % names.size() + "   ·   ".join(names)
+	return "%d/5  •  " % names.size() + "   ·   ".join(names)
 
 func _forget(slot: int) -> void:
 	if is_instance_valid(actors.get(slot)):
@@ -189,7 +189,7 @@ func _joined(slot: int) -> void:
 		sim.join(slot,link.peers[slot].profile)
 		acks[slot] = 0
 		members[slot] = link.label(slot)
-		note(members[slot]+" joined  •  %d/4" % members.size())
+		note(members[slot]+" joined  •  %d/5" % members.size())
 	else:
 		seq = 0
 		motion_seq = 0
@@ -208,7 +208,7 @@ func _lost(slot: int, msg: String) -> void:
 		sim.leave(slot)
 		_forget(slot)
 		sync_due = 0
-		note(name_left+" left the game  •  %d/4" % members.size())
+		note(name_left+" left the game  •  %d/5" % members.size())
 	else:
 		for id in members.keys():
 			_forget(id)
@@ -258,7 +258,7 @@ func _receive(slot: int, p: Array) -> void:
 				poses[slot] = p[2]
 				pose_times[slot] = now
 				sim.record(slot,p[2])
-			elif not is_host and p[0]=="group" and p[2] is Dictionary and p[2].size()<=4:
+			elif not is_host and p[0]=="group" and p[2] is Dictionary and p[2].size()<=5:
 				for id in p[2]:
 					if id != link.local_id and members.has(id) and valid_pose(p[2][id]):
 						poses[id] = p[2][id]
@@ -337,9 +337,9 @@ func _process(dt: float) -> void:
 	if _spawn_guest and m:
 		_spawn_guest = false
 		var p = m.player
-		var offsets = [Vector3.RIGHT,Vector3.LEFT,Vector3.BACK]
-		for i in 3:
-			var side = offsets[(link.local_id-1+i)%3]
+		var offsets = [Vector3.RIGHT,Vector3.LEFT,Vector3.BACK,Vector3.FORWARD]
+		for i in 4:
+			var side = offsets[(link.local_id-1+i)%4]
 			var pos = p.global_position + p.global_basis*side*2.35 + Vector3.UP*0.65
 			if p.fits_at(pos):
 				p.global_position = pos

@@ -411,7 +411,7 @@ func install_state(d: Dictionary, ack: int, generation: int, first: bool, main) 
 		Game.ocean_finished.emit()
 
 func valid_state(d: Dictionary) -> bool:
-	if not d.get("room") is String or not d.get("members") is Dictionary or d.members.size()>4:
+	if not d.get("room") is String or not d.get("members") is Dictionary or d.members.size()>5:
 		return false
 	if not d.members.has(0) or not d.members.has(Duo.api.link.local_id):
 		return false

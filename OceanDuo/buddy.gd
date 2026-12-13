@@ -69,6 +69,8 @@ func _surface(file: Array, primitive: Dictionary, material: StandardMaterial3D) 
 			colors[i] = Color(rgba[offset+1],rgba[offset+2],rgba[offset],rgba[offset+3])
 		elif palette == 3:
 			colors[i] = Color(rgba[offset+2],rgba[offset],rgba[offset+1],rgba[offset+3])
+		elif palette == 4:
+			colors[i] = Color(rgba[offset+2],rgba[offset+1],rgba[offset],rgba[offset+3])
 	var index = _chunk(file,int(primitive.indices)).to_int32_array()
 	# glTF uses counterclockwise front faces. Godot uses clockwise.
 	for i in range(0,index.size(),3):
@@ -183,7 +185,7 @@ func build(nickname: String, slot: int) -> void:
 	var remote_is_host = slot == 0
 	name = "OceanDuoPlayer%d" % slot
 	var folder = OS.get_executable_path().get_base_dir().path_join("OceanDuo")
-	var local_file = folder.path_join(["skins/host.glb","skins/guest.glb","skins/guest2.glb","skins/guest3.glb"][slot])
+	var local_file = folder.path_join(["skins/host.glb","skins/guest.glb","skins/guest2.glb","skins/guest3.glb","skins/guest4.glb"][slot])
 	custom = _custom_model(local_file)
 	if not custom:
 		if FileAccess.file_exists(local_file):
@@ -196,7 +198,7 @@ func build(nickname: String, slot: int) -> void:
 	tag.font_size = 44
 	tag.outline_size = 13
 	tag.pixel_size = 0.0038
-	tag.modulate = [LIGHT,Color("ffbbdb"),Color("b6dfff"),Color("a1ffd6")][slot]
+	tag.modulate = [LIGHT,Color("ffbbdb"),Color("b6dfff"),Color("a1ffd6"),Color("ffd59e")][slot]
 	tag.outline_modulate = OUTLINE
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	tag.position.y = 2.22

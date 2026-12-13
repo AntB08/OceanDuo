@@ -5,12 +5,12 @@ signal received(slot: int, packet: Array)
 signal joined(slot: int)
 signal dropped(slot: int, reason: String)
 
-const PROTOCOL = "OD/2.0"
+const PROTOCOL = "OD/2.0-5P"
 var wire_id = PROTOCOL
 const CHANNEL = 19
 const MAX_BYTES = 110000
 const IDLE_MS = 24000
-const MAX_GUESTS = 3
+const MAX_GUESTS = 4
 
 class Peer:
 	var slot = 0
@@ -93,7 +93,7 @@ func _steam_failure(_why, id, _state, _msg) -> void:
 
 func start_steam(server: bool, players: Array) -> String:
 	if steam == null or players.is_empty() or players.size() > MAX_GUESTS or (not server and players.size()!=1):
-		return "Pick a host, or up to three Steam friends"
+		return "Pick a host, or up to four Steam friends"
 	var friends = {}
 	for idx in steam.getFriendCount(4):
 		friends[steam.getFriendByIndex(idx,4)] = true
@@ -304,7 +304,7 @@ func _poll_tcp(p, now: int) -> void:
 				break
 			_dispatch(p,p.stream.get_packet(),now)
 	elif p.socket.get_status()!=StreamPeerTCP.STATUS_CONNECTING:
-		p.issue = "Connection closed, or the world already has four players"
+		p.issue = "Connection closed, or the world already has five players"
 
 func poll(now: int) -> void:
 	if not busy:

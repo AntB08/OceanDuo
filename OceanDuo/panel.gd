@@ -142,7 +142,7 @@ func setup() -> void:
 	add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	launcher = _btn(root," F8   •   Co-op 2–4 ",MINT,open,20)
+	launcher = _btn(root," F8   •   Co-op 2–5 ",MINT,open,20)
 	launcher.position = Vector2(30,28)
 	launcher.hide()
 	alert = _label(root,"",20,SUN,true)
@@ -166,10 +166,10 @@ func setup() -> void:
 	var col = _col(panel,9)
 	col.custom_minimum_size.x = 768
 	var top = _row(col)
-	var tag = _label(top,"OCEAN  DUO     /     2.0    •    2–4 PLAYERS",18,MINT,true)
+	var tag = _label(top,"OCEAN  DUO     /     2.0    •    2–5 PLAYERS",18,MINT,true)
 	tag.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_label(top,"F8   •   Close",19,SOFT)
-	title = _label(col,"An Ocean for Four",38,WHITE,true)
+	title = _label(col,"An Ocean for Five",38,WHITE,true)
 	caption = _label(col,"One wallet, shared upgrades. Everyone drinks at their own pace.",22,SOFT)
 	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	actions = _col(col,8)
@@ -177,7 +177,7 @@ func setup() -> void:
 	tabs.append(_btn(switcher,"Steam Friends",MID,func(): _mode(true),20))
 	tabs.append(_btn(switcher,"Local Network",MID,func(): _mode(false),20))
 	friends_box = _col(actions)
-	_label(friends_box,"The host adds up to 3 friends. Guests pick the host.",21,MINT,true)
+	_label(friends_box,"The host adds up to 4 friends. Guests pick the host.",21,MINT,true)
 	var r = _row(friends_box)
 	filter = _field(r,"Search by name")
 	filter.size_flags_stretch_ratio = 0.62
@@ -272,8 +272,8 @@ func _add_friend() -> void:
 		status("Pick a friend from the list")
 		return
 	var id = friends.get_item_metadata(friends.selected)
-	if invitees.has(id) or invitees.size()>=3:
-		status("Pick up to three different friends")
+	if invitees.has(id) or invitees.size()>=4:
+		status("Pick up to four different friends")
 		return
 	invitees.append(id)
 	_list_invited()
@@ -294,9 +294,9 @@ func _list_invited() -> void:
 		chip.clip_text = true
 		chip.custom_minimum_size.y = 40
 	chips.visible = not invitees.is_empty()
-	add_friend.disabled = invitees.size()>=3
+	add_friend.disabled = invitees.size()>=4
 	join.disabled = not invitees.is_empty()
-	status("Guest list %d/3. Click a name to remove it." % invitees.size() if chips.visible else "Pick a friend")
+	status("Guest list %d/4. Click a name to remove it." % invitees.size() if chips.visible else "Pick a friend")
 
 func _start(server: bool) -> void:
 	var players = []
@@ -393,7 +393,7 @@ func refresh() -> void:
 	back.visible = not Duo.api.interrupted
 	back.text = "Cancel connection" if pending else "Back to game"
 	leave.text = "Save world and quit game" if Duo.api.is_host else "Quit game"
-	title.text = "An Ocean for Four"
+	title.text = "An Ocean for Five"
 	caption.text = "One wallet, shared upgrades. Everyone drinks at their own pace."
 	if pending:
 		details.text = "Connecting to host…"
@@ -461,7 +461,7 @@ func tick(m, now, msg) -> void:
 		return
 	next_ui = now+100
 	launcher.visible = m != null and m.state==0 and not shown()
-	launcher.text = " F8   •   Shared world " if Duo.api.entered else " F8   •   Co-op 2–4 "
+	launcher.text = " F8   •   Shared world " if Duo.api.entered else " F8   •   Co-op 2–5 "
 	while not purchases.is_empty() and purchases[0].until_ms <= now:
 		purchases.pop_front()
 	var lines = PackedStringArray()

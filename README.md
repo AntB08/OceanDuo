@@ -1,12 +1,14 @@
-<img align="right" width="116" alt="Ocean Duo · 2–4" src="cover.png">
+<img align="right" width="116" alt="Ocean Duo · 2–5" src="cover.png">
 
 # Ocean Duo · Drink the Ocean (English)
 
-An English translation of [Flipperside/OceanDuo](https://github.com/Flipperside/OceanDuo) 2.0. The installer, co-op menu, in-game messages and upgrade names are all in English. Nothing else is changed, so players on this build and on the original Russian build can still play together.
+An English version of [Flipperside/OceanDuo](https://github.com/Flipperside/OceanDuo) 2.0 that also raises the limit to **5 players** (the host plus four guests). The installer, co-op menu, in-game messages and upgrade names are all in English.
+
+**Everyone in a session must use this build.** Because of the higher player limit it cannot connect to the original 4-player build. Mixing builds gives a "versions differ" message.
 
 **[Download from the Releases page](../../releases/latest)** · [Full guide](OceanDuo-2.0-EN.txt) · [Original project](https://github.com/Flipperside/OceanDuo)
 
-Unofficial **2–4 player co-op** for Windows. Everyone shares one wallet and gets upgrades immediately. The host keeps the save. **This is experimental and has not been tested in-game.** Back up your saves first.
+Unofficial **2–5 player co-op** for Windows. Everyone shares one wallet and gets upgrades immediately. The host keeps the save. **This is experimental and has not been tested in-game.** Back up your saves first.
 
 ## Download and install
 
@@ -24,12 +26,12 @@ This installer can update or remove versions 1.0–1.4 and the original Russian 
 ## Play together
 
 1. **Everyone** installs the mod and launches Drink the Ocean through Steam. Each guest must be friends with the host.
-2. **Host** presses **F8 → Steam Friends**, selects a friend and clicks **+ Guest**. Repeat for up to three friends. Pick a slot → **Create world**. Wait for the map to load.
+2. **Host** presses **F8 → Steam Friends**, selects a friend and clicks **+ Guest**. Repeat for up to four friends. Pick a slot → **Create world**. Wait for the map to load.
 3. **Guests** press **F8 → Steam Friends**, select the host → **Join**. Guests don't need a save slot.
 
 **Save and resume** with **F8 → Save world and quit game**. Next time, the same host adds the friends, picks the same slot and clicks **Continue world**.
 
-**Can't connect?** Each player needs a Steam copy of the game. Add the host as a Steam friend and make sure everyone has matching game and mod versions. [More about LAN, saves and uninstalling](OceanDuo-2.0-EN.txt).
+**Can't connect?** Each player needs a Steam copy of the game. Add the host as a Steam friend and make sure everyone has matching game and mod versions, and everyone is on this 5-player build. [More about LAN, saves and uninstalling](OceanDuo-2.0-EN.txt).
 
 <details>
 <summary>Saves, updates and LAN</summary>

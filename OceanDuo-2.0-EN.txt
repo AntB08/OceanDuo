@@ -1,11 +1,14 @@
 OCEAN DUO  2.0   /   Drink the Ocean
-Unofficial 2–4 player co-op, Steam for Windows x64
-English fork of https://github.com/Flipperside/OceanDuo
+Unofficial 2–5 player co-op, Steam for Windows x64
+English 5-player fork of https://github.com/Flipperside/OceanDuo
+
+This build supports the host plus up to four guests. Everyone in a session
+must use this build: it cannot connect to the original 4-player Ocean Duo.
 
 EXPERIMENTAL RELEASE
 
 This build was prepared without launching the game and without a network
-test on four PCs. Before your first session, back up the shared slot if
+test on four or five PCs. Before your first session, back up the shared slot if
 you already have one. Everyone must install the same mod and the same
 game version. The installer is unsigned. No game files, keys or saves are
 included in the archive.
@@ -18,7 +21,7 @@ QUICK START
    DrinkTheOcean.exe. You don't need to uninstall versions 1.0–1.4 first.
 2. Launch the game from Steam and press F8 → "Steam Friends" in the main menu.
    The host picks a friend and clicks "+ Guest". Repeat for each guest,
-   up to three. Click an added name to remove it from the list.
+   up to four. Click an added name to remove it from the list.
    For a two-player game you can simply pick one friend.
 3. The host picks one of three slots and clicks "Create world" or
    "Continue world". For a new slot you can choose to copy your
@@ -79,7 +82,8 @@ CONTINUING A GAME
 
 IF YOU CAN'T CONNECT
 
-Check that everyone has the same game and mod versions. Each guest must be
+Check that everyone has the same game and mod versions, and that
+everyone uses this 5-player build. Each guest must be
 a Steam friend of the host. The host adds guests to the list before starting
 the world. Each guest picks only the host.
 
@@ -173,6 +177,7 @@ DrinkTheOcean.exe. Put your models there.
   OceanDuo\skins\guest.glb   — first guest
   OceanDuo\skins\guest2.glb  — second guest
   OceanDuo\skins\guest3.glb  — third guest
+  OceanDuo\skins\guest4.glb  — fourth guest
 
 Use a self-contained GLB 2.0 with embedded textures and geometry, up to
 32 MiB per character, with no external references, cameras, lights or
