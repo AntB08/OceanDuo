@@ -1,0 +1,10 @@
+*.exe
+*.zip
+__pycache__/
+*.pyc
+.godot/
+override.cfg
+OceanDuo/skins/
+*.dat
+*.bak
+*.log
